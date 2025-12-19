@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentScale - Admin Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { background-color: #f8fafc; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { 
+            LayoutDashboard, Plus, Settings, LogOut, Box, 
+            MoreVertical, Bot, Globe, FileText, Upload, 
+            CheckCircle2, ArrowRight, Loader2 
+        } = lucide;
+
+        // --- COMPONENTS ---
+
+        function Card({ children, className }) {
+            return (
+                <div className={`bg-white border border-slate-200 rounded-xl shadow-sm ${className}`}>
+                    {children}
+                </div>
+            );
+        }
+
+        // --- VIEWS ---
+
+        // 1. Dashboard View
+        function DashboardView({ onNavigate }) {
+            const projects = [
+                { id: 1, name: "Acme Corp Support", status: "Active", type: "E-commerce", lastTrained: "2h ago" },
+                { id: 2, name: "Dr. Smith Clinic", status: "Training", type: "Healthcare", lastTrained: "Just now" },
+                { id: 3, name: "LegalEase Firm", status: "Draft", type: "Legal", lastTrained: "1d ago" },
+            ];
+
+            return (
+                <div className="space-y-6 fade-in">
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <h2 className="text-2xl font-bold text-slate-900">Projects</h2>
+                            <p className="text-slate-500">Manage your client AI agents</p>
+                        </div>
+                        <button 
+                            onClick={() => onNavigate('new')}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition shadow-sm"
+                        >
+                            <i data-lucide="plus" width="18"></i> Create Project
+                        </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {projects.map((project) => (
+                            <Card key={project.id} className="p-5 hover:border-blue-400 transition cursor-pointer group hover:shadow-md">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                                        <i data-lucide="bot" width="24"></i>
+                                    </div>
+                                    <button className="text-slate-400 hover:text-slate-600">
+                                        <i data-lucide="more-vertical" width="20"></i>
+                                    </button>
+                                </div>
+                                
+                                <h3 className="font-semibold text-lg text-slate-900 mb-1 group-hover:text-blue-600 transition">
+                                    {project.name}
+                                </h3>
+                                <p className="text-sm text-slate-500 mb-4">{project.type}</p>
+                                
+                                <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+                                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                                        project.status === 'Active' ? 'bg-emerald-100 text-emerald-700' :
+                                        project.status === 'Training' ? 'bg-amber-100 text-amber-700' :
+                                        'bg-slate-100 text-slate-600'
+                                    }`}>
+                                        {project.status}
+                                    </span>
+                                    <span className="text-xs text-slate-400">{project.lastTrained}</span>
+                                </div>
+                            </Card>
+                        ))}
+                        
+                        {/* New Project Placeholder */}
+                        <div onClick={() => onNavigate('new')} className="border-2 border-dashed border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center text-slate-400 hover:border-blue-400 hover:text-blue-500 transition cursor-pointer bg-slate-50/50 min-h-[200px]">
+                            <i data-lucide="plus" width="32" className="mb-2"></i>
+                            <span className="font-medium">New Project</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 2. Create Project Wizard View
+        function CreateProjectView({ onNavigate }) {
+            const [step, setStep] = useState(1);
+            const [loading, setLoading] = useState(false);
+            const [formData, setFormData] = useState({ name: '', industry: '', website: '', files: null });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setTimeout(() => {
+                    setLoading(false);
+                    alert("Project Created! Returning to dashboard.");
+                    onNavigate('dashboard');
+                }, 1500);
+            };
+
+            return (
+                <div className="max-w-3xl mx-auto fade-in">
+                    <div className="mb-8">
+                        <h2 className="text-2xl font-bold text-slate-900">Create New Agent</h2>
+                        <p className="text-slate-500">Configure your client's AI knowledge base.</p>
+                    </div>
+
+                    {/* Progress Steps */}
+                    <div className="flex items-center gap-4 mb-8 text-sm font-medium">
+                        <div className={`flex items-center gap-2 ${step >= 1 ? 'text-blue-600' : 'text-slate-400'}`}>
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${step >= 1 ? 'border-blue-600 bg-blue-50' : 'border-slate-300'}`}>1</div>
+                            Client Details
+                        </div>
+                        <div className="h-[2px] w-12 bg-slate-200"></div>
+                        <div className={`flex items-center gap-2 ${step >= 2 ? 'text-blue-600' : 'text-slate-400'}`}>
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${step >= 2 ? 'border-blue-600 bg-blue-50' : 'border-slate-300'}`}>2</div>
+                            Knowledge Base
+                        </div>
+                    </div>
+
+                    <form onSubmit={handleSubmit}>
+                        {step === 1 && (
+                            <Card className="p-6 space-y-6">
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Client Business Name</label>
+                                        <input type="text" className="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="e.g. Acme Logistics" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Industry</label>
+                                        <select className="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white" value={formData.industry} onChange={(e) => setFormData({...formData, industry: e.target.value})}>
+                                            <option value="">Select industry...</option>
+                                            <option value="ecommerce">E-Commerce</option>
+                                            <option value="healthcare">Healthcare</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="flex justify-end pt-4">
+                                    <button type="button" onClick={() => setStep(2)} className="bg-slate-900 text-white px-6 py-2.5 rounded-lg hover:bg-slate-800 transition flex items-center gap-2">
+                                        Next Step <i data-lucide="arrow-right" width="16"></i>
+                                    </button>
+                                </div>
+                            </Card>
+                        )}
+
+                        {step === 2 && (
+                            <Card className="p-6 space-y-8">
+                                <div>
+                                    <label className="flex items-center gap-2 text-sm font-medium text-slate-900 mb-2">
+                                        <i data-lucide="globe" width="16" className="text-blue-500"></i> Website to Crawl
+                                    </label>
+                                    <input type="url" className="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="https://client.com" value={formData.website} onChange={(e) => setFormData({...formData, website: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="flex items-center gap-2 text-sm font-medium text-slate-900 mb-2">
+                                        <i data-lucide="file-text" width="16" className="text-blue-500"></i> Training Documents
+                                    </label>
+                                    <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:border-blue-400 hover:bg-slate-50 transition cursor-pointer relative">
+                                        <input type="file" multiple className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={(e) => setFormData({...formData, files: e.target.files})} />
+                                        <div className="bg-blue-50 p-4 rounded-full mb-4">
+                                            <i data-lucide="upload" width="24" className="text-blue-600"></i>
+                                        </div>
+                                        <p className="text-slate-900 font-medium mb-1">Click to upload or drag & drop</p>
+                                        <p className="text-sm text-slate-500">PDF, DOCX (Max 10MB)</p>
+                                        {formData.files && <div className="mt-4 p-2 bg-emerald-50 text-emerald-700 text-sm rounded-lg flex items-center gap-2"><i data-lucide="check-circle-2" width="16"></i> {formData.files.length} file(s)</div>}
+                                    </div>
+                                </div>
+                                <div className="flex justify-between pt-6">
+                                    <button type="button" onClick={() => setStep(1)} className="text-slate-600 px-6 py-2.5 hover:text-slate-900 transition">Back</button>
+                                    <button type="submit" disabled={loading} className="bg-blue-600 text-white px-8 py-2.5 rounded-lg hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50">
+                                        {loading ? <span>Training...</span> : <span>Create Agent</span>}
+                                    </button>
+                                </div>
+                            </Card>
+                        )}
+                    </form>
+                </div>
+            );
+        }
+
+        // --- MAIN LAYOUT APP ---
+
+        function App() {
+            const [currentView, setCurrentView] = useState('dashboard');
+
+            // Re-render icons when DOM updates
+            useEffect(() => {
+                lucide.createIcons();
+            });
+
+            return (
+                <div className="min-h-screen bg-slate-50 flex font-sans">
+                    {/* Sidebar */}
+                    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col fixed h-full z-10">
+                        <div className="p-6 border-b border-slate-800">
+                            <h1 className="text-white font-bold text-xl flex items-center gap-2">
+                                <i data-lucide="box" className="text-blue-500"></i>
+                                AgentScale
+                            </h1>
+                        </div>
+
+                        <nav className="flex-1 p-4 space-y-2">
+                            <button onClick={() => setCurrentView('dashboard')} className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition ${currentView === 'dashboard' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'}`}>
+                                <i data-lucide="layout-dashboard" width="20"></i> All Projects
+                            </button>
+                            <button onClick={() => setCurrentView('new')} className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition ${currentView === 'new' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'}`}>
+                                <i data-lucide="plus" width="20"></i> New Project
+                            </button>
+                            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium hover:text-white hover:bg-slate-800 rounded-lg transition">
+                                <i data-lucide="settings" width="20"></i> Settings
+                            </button>
+                        </nav>
+
+                        <div className="p-4 border-t border-slate-800">
+                            <button className="flex items-center gap-3 px-4 py-3 w-full text-sm font-medium text-red-400 hover:bg-slate-800 rounded-lg transition">
+                                <i data-lucide="log-out" width="20"></i> Sign Out
+                            </button>
+                        </div>
+                    </aside>
+
+                    {/* Main Content */}
+                    <main className="flex-1 ml-64 p-8 overflow-y-auto">
+                        {currentView === 'dashboard' && <DashboardView onNavigate={setCurrentView} />}
+                        {currentView === 'new' && <CreateProjectView onNavigate={setCurrentView} />}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
